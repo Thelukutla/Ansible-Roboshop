@@ -1,0 +1,28 @@
+- name: create ec2 and r53 records
+  hosts: all
+  connection: local
+  vars:
+    sg_id: "sg-0b9c8e5f1a2b3c4d"
+    ami_id: "ami-0abcdef1234567890"
+    env : dev
+    instance:
+      - mangodb
+      - catalogue
+      - redis
+  tasks:
+    - name: Create EC2 instance
+      amazon.aws.ec2_instance:
+        instance_type: t3.micro
+        security_group: "{{ sg_id}}"
+        image_id: "{{ ami_id }}"
+        name: "{{ item }}-{{ env }}"
+        tags:
+          project: roboshop
+          component: "{{ item }}"
+          environment: "{{ env }}"
+          name: "{{ item }}-{{ env }}"
+      loop: "{{ instance }}"    
+      register: ec2_output
+    - name: Print the output
+      ansible.builtin.debug:
+        msg: "{{ ec2_output }}"
